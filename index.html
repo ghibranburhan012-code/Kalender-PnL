@@ -1,0 +1,178 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Kalender PnL 2 Akun</title>
+<meta name="claude:search" content="Kalender PnL untuk mencatat profit dan loss harian dua akun trading. Ada tampilan bulanan, total mingguan dan tahunan, statistik, kurva ekuitas, serta catatan harian.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#17202e;--mut:#687385;--line:#dde1e8;--up:#d5f2e1;--upt:#0b7a45;--dn:#fbdcdc;--dnt:#b4232c;--ac:#3450d1;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10141c;--card:#19202c;--ink:#e8ecf3;--mut:#95a0b3;--line:#2c3546;--up:#143d2a;--upt:#66dca0;--dn:#47202a;--dnt:#ff969c;--ac:#8ea2ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10141c;--card:#19202c;--ink:#e8ecf3;--mut:#95a0b3;--line:#2c3546;--up:#143d2a;--upt:#66dca0;--dn:#47202a;--dnt:#ff969c;--ac:#8ea2ff;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:12px}
+button,input,textarea,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+button{cursor:pointer}button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}.box small{color:var(--mut);display:block}.box b{font-size:18px}
+.cal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+.cal>*{min-height:58px;padding:4px;font-size:11px;text-align:left;overflow:hidden;border-radius:7px}
+.cal .h{min-height:0;color:var(--mut)}.cal b{display:block;font-size:12px}.wk{background:var(--card);border:1px dashed var(--line)}
+.up{background:var(--up);color:var(--upt)}.dn{background:var(--dn);color:var(--dnt)}
+.year{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+svg{width:100%;height:120px}.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--upt)}#target input{width:120px}textarea{width:100%}dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(360px,92vw)}dialog label{display:block;margin:8px 0}dialog input{width:100%}
+</style></head><body><main>
+<h2>Kalender PnL</h2>
+<div class="box" id="status" role="status">Memuat data…</div>
+<div class="row" id="tabs"></div>
+<div class="row"><button id="prev" aria-label="Sebelumnya">‹</button><b id="title"></b><button id="next" aria-label="Berikutnya">›</button><button id="mode"></button></div>
+<div class="stats" id="stats"></div>
+<div class="box" id="target" style="margin-top:6px"></div>
+<div class="box" id="cons" style="margin-top:6px"></div>
+<div id="view" style="margin:10px 0"></div>
+<div class="box"><small>Kurva PnL kumulatif (semua waktu)</small><div id="chart"></div></div>
+<details class="row" id="backup" hidden><summary>Cadangkan / pulihkan data</summary><p>Salin teks ini untuk cadangan. Untuk memulihkan, tempel lalu klik Pulihkan (data online akan diganti dengan isi teks ini).</p><textarea id="bk" rows="4"></textarea><button id="res">Pulihkan</button> <span id="msg"></span></details>
+<div class="row"><button id="login" hidden>Masuk sebagai pemilik</button><span id="lmsg"></span></div>
+</main>
+<dialog id="dlg"><b id="dt"></b>
+<label>PnL bersih ($), minus jika rugi<input id="p" type="number" step="0.01"></label>
+<label>Jumlah trade<input id="n" type="number" min="0"></label>
+<label>Catatan<textarea id="c" rows="3"></textarea></label>
+<div id="dmsg" role="alert"></div>
+<div class="row"><button id="save" class="on">Simpan</button><button id="del">Hapus</button><button id="x">Tutup</button></div></dialog>
+<script type="module">
+// konfigurasi proyek Firebase "calender-pnl"
+const firebaseConfig = {
+  apiKey: "AIzaSyAFK7T1MW-PSgeZN1O_0yCW_rqqxllXuCk",
+  authDomain: "calender-pnl.firebaseapp.com",
+  projectId: "calender-pnl",
+  storageBucket: "calender-pnl.firebasestorage.app",
+  messagingSenderId: "995205572225",
+  appId: "1:995205572225:web:24c7f898e8eb8d337acf80"
+};
+
+const $=i=>document.getElementById(i),names=['FundedHive 5K','FTM Instant 5K','Gabungan'];
+let data=[{},{}],acc=0,yearly=false,cur=new Date(),sel;
+cur.setDate(1);
+const key=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+const r2=v=>Math.round(v*100)/100;
+const money=v=>(v=r2(v),v<0?'-$':'$')+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:2});
+const cls=v=>r2(v)>0?'up':r2(v)<0?'dn':'';
+const sum=a=>r2(a.reduce((s,x)=>s+x,0));
+let target=[0,0];
+function renderTarget(){
+$('target').innerHTML=(acc<2?[acc]:[0,1]).map(i=>{const t=target[i],net=sum(Object.values(data[i]).map(x=>x.p)),pc=t?net/t*100:0;
+return `<small>Target profit ${names[i]} (semua waktu)</small>`+(acc<2&&owner?`<label>Target ($) <input id="tg" type="number" min="0" step="0.01" value="${t||''}"></label>`:'')+
+(t?`<div class="bar"><i style="width:${Math.max(0,Math.min(100,pc))}%"></i></div><div>${money(net)} dari ${money(t)} (${Math.floor(pc+1e-9)}%) · ${r2(t-net)>0?'kurang '+money(t-net):'<b>Target tercapai</b>'}</div>`:'<div>Target belum diisi.</div>')}).join('')}
+function days(){if(acc<2)return data[acc];const o={};for(const a of data)for(const k in a){o[k]=o[k]||{p:0,n:0};o[k].p=r2(o[k].p+a[k].p);o[k].n+=a[k].n}return o}
+let start='';
+function renderCons(){
+const el=$('cons');el.hidden=acc==0;if(acc==0)return;
+const v=Object.keys(data[1]).filter(k=>k>=start).map(k=>data[1][k].p),net=sum(v),best=Math.max(0,...v),q=v.filter(x=>x>=25).length;
+const need=Math.max(50,Math.ceil(Math.round(best*100)*100/15)/100),rem=Math.max(0,r2(need-net)),more=Math.max(0,5-q),ok=best>0&&!rem&&!more,avg=v.length?net/v.length:0,pc=net>0?best/net*100:null;
+const hari=(per)=>Math.max(more,rem?Math.ceil(rem/per-1e-9):0);
+el.innerHTML=`<small>Konsistensi 15% · FTM Instant 5K</small><label>Mulai siklus payout <input id="st" type="date" value="${start}"${owner?'':' disabled'}></label>`+(best?
+`<div class="bar"><i style="width:${Math.min(100,Math.max(0,net/need*100))}%"></i></div>
+<div><b>${ok?'Syarat di bawah sudah terpenuhi':'Belum memenuhi syarat payout'}</b></div>
+<div>Hari profit terbesar: ${money(best)}${pc===null?'':' ('+(Math.ceil(pc*10-1e-9)/10)+'% dari total, batas 15%)'}</div>
+<div>Total profit siklus: ${money(net)} · minimal dibutuhkan ${money(need)} · kurang ${money(rem)}</div>
+<div>Hari profit ≥ $25: ${q} dari 5</div>`+(ok?'':
+`<div>Tercepat: <b>${hari(best)} hari trading lagi</b> (profit ${money(best)} per hari)</div>
+<div>Sesuai rata-rata Anda: <b>${avg>0?hari(avg)+' hari trading lagi</b> (rata-rata '+money(avg)+' per hari)':'belum bisa dihitung</b> (rata-rata belum positif)'}</div>`)
+:'<div>Belum ada hari profit di siklus ini.</div>');
+}
+function render(){
+const D=days(),y=cur.getFullYear(),m=cur.getMonth(),pre=yearly?String(y):key(y,m,1).slice(0,7);
+$('tabs').innerHTML=names.map((t,i)=>`<button class="${i==acc?'on':''}" data-a="${i}">${t}</button>`).join('');
+$('title').textContent=yearly?y:cur.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+$('mode').textContent=yearly?'Lihat bulanan':'Lihat tahunan';
+const ks=Object.keys(D).filter(k=>k.startsWith(pre)).sort(),v=ks.map(k=>D[k].p),w=v.filter(x=>x>0),l=v.filter(x=>x<0);
+let eq=0,pk=0,dd=0;for(const x of v){eq+=x;pk=Math.max(pk,eq);dd=Math.max(dd,pk-eq)}
+$('stats').innerHTML=[['Net PnL',money(sum(v))],['Hari profit',v.length?Math.round(w.length/v.length*100)+'%':'-'],['Profit factor (harian)',l.length?(sum(w)/-sum(l)).toFixed(2):'-'],['Rata-rata per hari',v.length?money(sum(v)/v.length):'-'],['Drawdown maks',money(dd)],['Jumlah trade',sum(ks.map(k=>D[k].n))]].map(s=>`<div class="box"><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');
+let h='';
+if(yearly){h='<div class="year">';for(let i=0;i<12;i++){const p=key(y,i,1).slice(0,7),t=sum(Object.keys(D).filter(k=>k.startsWith(p)).map(k=>D[k].p));h+=`<button class="box ${cls(t)}" data-m="${i}">${new Date(y,i,1).toLocaleDateString('id-ID',{month:'short'})}<br><b>${money(t)}</b></button>`}}
+else{h='<div class="cal">'+['Sen','Sel','Rab','Kam','Jum','Sab','Min','Total'].map(x=>`<div class="h">${x}</div>`).join('');
+const off=(new Date(y,m,1).getDay()+6)%7,len=new Date(y,m+1,0).getDate();let wt=0;
+for(let i=0;i<Math.ceil((off+len)/7)*7;i++){const d=i-off+1;
+if(d<1||d>len)h+='<div></div>';else{const e=D[key(y,m,d)];if(e)wt+=e.p;h+=`<button class="${e?cls(e.p):''}" data-d="${key(y,m,d)}">${d}${e?`<b>${money(e.p)}</b>${e.n} trade${e.c?' •':''}`:''}</button>`}
+if(i%7==6){h+=`<div class="wk ${cls(wt)}"><b>${money(wt)}</b></div>`;wt=0}}}
+$('view').innerHTML=h+'</div>';
+if(!$('target').contains(document.activeElement))renderTarget();
+if(!$('cons').contains(document.activeElement))renderCons();
+let c=0;const pts=[0,...Object.keys(D).sort().map(k=>c+=D[k].p)],lo=Math.min(...pts),r=Math.max(...pts)-lo||1;
+$('chart').innerHTML=pts.length>1?`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline fill="none" stroke="var(--ac)" stroke-width="2" vector-effect="non-scaling-stroke" points="${pts.map((p,i)=>i/(pts.length-1)*100+','+(96-(p-lo)/r*92)).join(' ')}"/></svg>`:'<p>Belum ada data.</p>';
+if(document.activeElement!==$('bk'))$('bk').value=JSON.stringify({data,target,start});
+}
+document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+if(s.a){acc=+s.a;render()}
+if(s.m){cur.setMonth(+s.m);yearly=false;render()}
+if(s.d){if(acc==2){alertMsg();return}const x=data[acc][s.d];if(!owner&&!x)return;sel=s.d;selAcc=acc;$('dt').textContent=names[acc]+' · '+sel;$('p').value=x?.p??'';$('n').value=x?.n??'';$('c').value=x?.c||'';$('dmsg').textContent='';
+for(const i of ['p','n','c'])$(i).readOnly=!owner;$('save').hidden=$('del').hidden=!owner;$('dlg').showModal()}};
+function alertMsg(){$('title').textContent=owner?'Pilih salah satu akun untuk mengisi':'Pilih salah satu akun untuk melihat catatan'}
+$('prev').onclick=()=>{yearly?cur.setFullYear(cur.getFullYear()-1):cur.setMonth(cur.getMonth()-1);render()};
+$('next').onclick=()=>{yearly?cur.setFullYear(cur.getFullYear()+1):cur.setMonth(cur.getMonth()+1);render()};
+$('mode').onclick=()=>{yearly=!yearly;render()};
+let owner=false,db=null,ready=false,busy=false,selAcc=0;
+const num=v=>Number.isFinite(v)?v:0;
+const isDate=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v);
+const say=t=>{$('status').textContent=t;$('status').hidden=!t};
+const FAIL='Gagal menyimpan. Cek koneksi lalu coba lagi.';
+// satu dokumen per akun per bulan: pnl/m0_2026-12
+const monthId=(a,k)=>'m'+a+'_'+k.slice(0,7);
+function monthDoc(a,k){const o={};for(const d in data[a])if(d.startsWith(k.slice(0,7)))o[d]=data[a][d];return o}
+async function write(fn,out){
+  if(!owner||!ready){$(out).textContent='Data belum siap, tunggu sebentar.';return false}
+  if(busy){$(out).textContent='Masih menyimpan, tunggu sebentar.';return false}
+  busy=true;$(out).textContent='Menyimpan…';
+  try{await fn();$(out).textContent='';return true}catch(e){$(out).textContent=FAIL;return false}finally{busy=false}
+}
+const saveMonth=(a,k,days)=>{const ref=db.doc('pnl/'+monthId(a,k));return Object.keys(days).length?ref.set({days}):ref.delete()};
+const saveSettings=(t,s)=>db.doc('pnl/settings').set({target:t,start:s});
+$('save').onclick=async()=>{if($('p').value===''){$('p').focus();return}const days=monthDoc(selAcc,sel);days[sel]={p:r2(+$('p').value),n:+$('n').value||0,c:$('c').value};if(await write(()=>saveMonth(selAcc,sel,days),'dmsg'))$('dlg').close()};
+$('del').onclick=async()=>{const days=monthDoc(selAcc,sel);delete days[sel];if(await write(()=>saveMonth(selAcc,sel,days),'dmsg'))$('dlg').close()};
+$('x').onclick=()=>$('dlg').close();
+$('cons').onchange=async e=>{if(e.target.id!=='st')return;const v=e.target.value;e.target.blur();await write(()=>saveSettings(target,v),'status');$('status').hidden=!$('status').textContent;render()};
+$('target').onchange=async e=>{if(e.target.id!=='tg')return;const t=[...target];t[acc]=Math.max(0,+e.target.value||0);e.target.blur();await write(()=>saveSettings(t,start),'status');$('status').hidden=!$('status').textContent;render()};
+$('res').onclick=async()=>{let j,t,s;
+  try{const o=JSON.parse($('bk').value);j=Array.isArray(o)?o:o.data;t=Array.isArray(o)?target:o.target;s=isDate(o.start)?o.start:'';
+    if(!Array.isArray(t)||t.length!=2||!t.every(x=>Number.isFinite(x)&&x>=0))throw 0;
+    if(!Array.isArray(j)||j.length!=2||!j.every(a=>a&&Object.entries(a).every(([k,x])=>isDate(k)&&Number.isFinite(x.p)&&Number.isFinite(x.n))))throw 0;
+  }catch(e){$('msg').textContent='Teks cadangan tidak valid.';return}
+  const months=new Map();
+  for(const a of [0,1]){for(const k in data[a])months.set(monthId(a,k),{});}
+  for(const a of [0,1])for(const k in j[a]){const id=monthId(a,k);if(!months.has(id))months.set(id,{});months.get(id)[k]={p:r2(j[a][k].p),n:j[a][k].n,c:String(j[a][k].c||'')}}
+  const ok=await write(async()=>{for(const [id,days] of months){const ref=db.doc('pnl/'+id);if(Object.keys(days).length)await ref.set({days});else await ref.delete()}await saveSettings(t,s)},'msg');
+  if(ok)$('msg').textContent='Data dipulihkan.';
+};
+function apply(snap){
+  const d=[{},{}];let t=[0,0],s='';
+  for(const doc of snap.docs){const v=doc.data()||{};
+    if(doc.id==='settings'){if(Array.isArray(v.target))t=[0,1].map(i=>Math.max(0,num(v.target[i])));if(isDate(v.start))s=v.start;continue}
+    const m=/^m([01])_/.exec(doc.id);if(!m)continue;
+    for(const [k,x] of Object.entries(v.days||{}))if(isDate(k)&&x)d[+m[1]][k]={p:num(x.p),n:num(x.n),c:String(x.c||'')}}
+  data=d;target=t;start=s;
+}
+async function init(){
+  render();
+  if(firebaseConfig.apiKey==='ISI'){say('Konfigurasi Firebase belum diisi.');return}
+  let A,U,F;
+  try{[A,U,F]=await Promise.all(['app','auth','firestore'].map(m=>import(`https://www.gstatic.com/firebasejs/13.5.1/firebase-${m}.js`)))}
+  catch(e){say('Gagal memuat Firebase. Cek koneksi lalu muat ulang.');return}
+  const app=A.initializeApp(firebaseConfig),auth=U.getAuth(app),fs=F.getFirestore(app);
+  db={doc:p=>({set:v=>F.setDoc(F.doc(fs,p),v),delete:()=>F.deleteDoc(F.doc(fs,p))})};
+  $('login').hidden=false;
+  $('login').onclick=async()=>{try{if(auth.currentUser)await U.signOut(auth);else await U.signInWithPopup(auth,new U.GoogleAuthProvider())}catch(e){$('lmsg').textContent='Gagal masuk ('+e.code+').'}};
+  U.onAuthStateChanged(auth,async u=>{
+    owner=false;$('lmsg').textContent='';
+    // hanya pemilik yang diizinkan membaca private/owner (lihat aturan Firestore)
+    if(u){try{await F.getDoc(F.doc(fs,'private/owner'));owner=true}catch(e){$('lmsg').textContent='Akun ini bukan pemilik, hanya bisa melihat.'}}
+    $('login').textContent=u?'Keluar':'Masuk sebagai pemilik';
+    $('backup').hidden=!(owner&&ready);if($('dlg').open)$('dlg').close();document.activeElement?.blur();render();
+  });
+  const timer=setTimeout(()=>say('Data belum bisa dijangkau. Cek koneksi internet.'),10000);
+  F.onSnapshot(F.collection(fs,'pnl'),{includeMetadataChanges:true},snap=>{
+    if(snap.metadata.fromCache&&!ready)return;
+    apply(snap);
+    if(!snap.metadata.fromCache){clearTimeout(timer);ready=true;$('backup').hidden=!owner;say('')}
+    render();
+  },()=>{clearTimeout(timer);ready=false;say('Data tidak bisa dimuat. Periksa aturan Firestore, lalu muat ulang.')});
+}
+init();
+</script></body></html>
