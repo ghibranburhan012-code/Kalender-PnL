@@ -2,7 +2,9 @@
 <meta name="claude:search" content="Kalender PnL untuk mencatat profit dan loss harian dua akun trading. Ada tampilan bulanan, total mingguan dan tahunan, statistik, kurva ekuitas, serta catatan harian.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#0b1020">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#f3efdf">
 <style>
 /* ===== Tema gelap (bawaan) ===== */
 :root{--bg:#0b1020;--bg2:#0e1530;--card:#121a2e;--card2:#17213a;--ink:#e8eef8;--mut:#93a0b8;--line:#24304c;--line2:#31405f;
@@ -238,6 +240,148 @@ button.mini{padding:4px 8px;font-size:12px;border-radius:8px}
 .safe b{font-size:19px}
 }
 .dlbtn{display:inline-block;padding:8px 14px;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--acink);font-weight:600;text-decoration:none}.dlbtn[hidden]{display:none}#sharedlg{width:min(420px,94vw)}#shareimg[hidden]{display:none}
+
+/* ===== Tampilan kalender krem dan hijau ===== */
+:root,:root[data-theme=light],:root[data-theme=dark]{
+--bg:#f3efdf;--bg2:#f8f5e9;--card:#fffdf5;--card2:#f1eddd;--ink:#17251d;--mut:#536052;
+--line:#ded9c5;--line2:#c5bea5;--up:#3f9b55;--upt:#145c2d;--dn:#d9534a;--dnt:#a62620;
+--ac:#173c2b;--ac2:#1d5238;--acink:#f4f9e7;--warn:#c58b16;--warnt:#805000;
+--shadow:0 8px 24px rgba(62,58,32,.07);--glow1:rgba(255,255,250,.85);--glow2:rgba(211,229,190,.55);
+color-scheme:light;accent-color:#173c2b}
+body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;background-color:var(--bg);background-image:radial-gradient(900px 480px at 100% 0%,#fffdf5,transparent 65%),radial-gradient(850px 650px at 0% 100%,#e2ebd4,transparent 70%);background-attachment:fixed}
+main{max-width:1120px;padding:28px 22px 36px}
+h2,#title,.panel>summary,#backup summary,#dt,#sharedlg>b,.acctset h4{font-family:"Playfair Display",Georgia,serif;letter-spacing:-.015em}
+.top{margin:2px 0 22px}
+h2{font-size:40px;font-weight:600;line-height:1.1}
+.sub{font-size:13px;margin-top:6px}
+.logo{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#1d4c35,#103020);color:#d9f99d;box-shadow:0 7px 18px rgba(23,60,43,.18)}
+.logo svg{width:29px;height:29px}
+button,input,textarea,select{border-radius:12px}
+button{font-weight:600;background:#fffdf5;border-color:#d3cdb8}
+button:hover{background:#eee9d7;border-color:#a9a58d}
+input,textarea,select{background:#fffef9;border-color:#cfc9b3;color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#6c7568;opacity:1}
+:focus-visible{outline:3px solid #397d50;outline-offset:2px}
+input:focus,textarea:focus,select:focus{border-color:#173c2b;box-shadow:0 0 0 3px rgba(23,60,43,.15);outline:none}
+button.on{background:linear-gradient(135deg,#1e4b34,#123323);color:#f5f9e8;box-shadow:0 4px 12px rgba(23,60,43,.18)}
+button.on:hover{background:#214f37;filter:none}
+button:disabled{opacity:.55;cursor:not-allowed}
+a{color:var(--ac)}
+#status{padding:9px 14px!important;border-radius:14px;box-shadow:none;background:rgba(255,253,245,.72)}
+#tabs{border-radius:999px;padding:5px;background:rgba(255,253,245,.75);margin-top:14px}
+#tabs button{background:transparent;border-color:transparent;padding:9px 20px}
+#tabs button:hover{background:#ece8d6}
+#tabs button.on,#tabs button.on:hover{background:#173c2b;color:#f5f9e8}
+.nav{padding:10px 12px;margin:14px 0;border-radius:22px;background:rgba(255,253,245,.7)}
+#title{font-size:32px;font-weight:600;line-height:1.2;min-width:230px;color:var(--ink)}
+#prev,#next{border-radius:50%}
+.box{background:rgba(255,253,245,.94);border:1px solid var(--line);border-radius:22px;padding:18px 20px}
+.box small{color:var(--mut);font-weight:600}
+.stats{gap:12px;margin:16px 0}
+.stats .box{padding:16px;border-radius:20px}
+.stats .box::before{display:none}
+.stats .box small{font-size:10.5px;letter-spacing:.055em}
+.stats .box b{font-size:25px;margin-top:7px;font-weight:700;letter-spacing:-.025em;overflow-wrap:anywhere}
+.stats .box:first-child{background:linear-gradient(135deg,#19452f,#0e2c1f);border-color:#153e2c;box-shadow:0 10px 24px rgba(20,55,35,.18)}
+.stats .box:first-child small{color:#e0ebdc}
+.stats .box:first-child b,.stats .pos b{color:#d9f99d}
+.stats .box:first-child.neg b{color:#ffb4a8}
+.stats .box:nth-child(2){background:#d8f58b;border-color:#c6e477}
+.stats .box:nth-child(2) small,.stats .box:nth-child(2) b{color:#213d25}
+@media(min-width:861px){.stats{grid-template-columns:1.35fr repeat(5,minmax(0,1fr))}}
+.duo{gap:12px}
+.bar{background:#e7e2d0;box-shadow:none;height:11px;border-radius:999px}
+.bar i{background:linear-gradient(90deg,#173c2b,#397b4c);box-shadow:none}
+#cons .bar.good i,.meter.g .bar i{background:linear-gradient(90deg,#277344,#4b9654);box-shadow:none}
+#cons .bar.warn i,.meter.a .bar i{background:linear-gradient(90deg,#c58b16,#dda52d);box-shadow:none}
+#cons .bar.bad i,.meter.r .bar i{background:linear-gradient(90deg,#b8322b,#d9534a);box-shadow:none}
+#cons .pill{border-radius:999px}
+#sharebox{background:#e8ebd7;border:1px solid #d5dec0;border-radius:18px;padding:10px;gap:8px}
+.panel{margin-top:14px}
+.panel>summary{font-size:22px;font-weight:600;line-height:1.3;padding:1px 0}
+.panel>summary::before,.setbox>summary::before{flex:none;width:24px;height:24px;display:inline-grid;place-items:center;border-radius:50%;background:#e8edda;color:#173c2b}
+#backup summary{font-size:18px}
+#backup{border-radius:22px;background:var(--card)}
+.panel>details,.panel>div{margin-top:0}
+.panel[open]>summary{margin-bottom:12px}
+.panel h3{font-size:12px;letter-spacing:.065em;color:#3f5040}
+.grid2{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+.duo{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+.chk li,.kv div,.safe div,.tview{background:#f5f2e6;border-color:#e4dfcd;border-radius:13px}
+.safe div{background:#edf1df;border-color:#dce4c9}
+.safe b{color:#173c2b}
+.verdict{border-radius:14px}
+.verdict.ok{background:#ddefc8;color:#174b28;border-color:#bfdca7}
+.verdict.no{background:#faedca;color:#784b00;border-color:#ebd59e}
+.verdict small{color:inherit}
+table.tb th{background:#f1eddd;padding:10px 9px;color:#43513f}
+table.tb td{padding:10px 9px}
+table.tb td.up{color:#145c2d;font-weight:600}
+table.tb td.dn{color:#a62620;font-weight:600}
+.acctset{background:#f6f3e8;border-radius:18px;padding:16px}
+.acctset h4{font-size:20px;color:#173c2b;margin-bottom:8px}
+#view{margin:14px 0!important}
+.cal{gap:8px;padding:14px;background:rgba(255,253,245,.9);border-radius:26px}
+.cal>*{min-height:86px;padding:10px;border-radius:14px}
+.cal .h{min-height:0;padding:5px 2px 7px;font-size:12px}
+.cal button{background:#f0eedf;border-color:transparent;color:#515d4d;font-weight:600}
+.cal button:hover{background:#e5e2ce;border-color:#6f8b70}
+.cal .blank{border-color:#e8e3d2;background:transparent}
+.cal b{font-size:16px;font-weight:700;margin:5px 0 2px}
+.up{background:linear-gradient(145deg,color-mix(in srgb,#bdeca0 calc(100% - var(--i,.5)*35%),#9edb79),color-mix(in srgb,#a9df85 70%,#83ca61 30%))!important;color:#133e20!important;border-color:#91ca70!important}
+.dn{background:linear-gradient(145deg,#fbd8d0,color-mix(in srgb,#f5c1b7 75%,#ec9e93))!important;color:#8e221c!important;border-color:#e9afa5!important}
+table.tb td.up,table.tb td.dn{background:none!important;border-color:var(--line)!important}
+.cal .wk{background:#e9e5d3;border:1px dashed #bdb69e;color:#4d5948;font-weight:600}
+.cal .wk.up{background:#173c2b!important;color:#e0efa9!important;border-color:#173c2b!important}
+.cal .wk.dn{background:#812e27!important;color:#fff1ec!important;border-color:#812e27!important}
+.cal .wk b{font-size:14px}
+.cal .h:last-child{color:#173c2b}
+.cal .today{box-shadow:inset 0 0 0 2px #173c2b;border-color:#173c2b!important}
+.cal .today::after{background:currentColor}
+.year .box{border-radius:18px;padding:16px}
+.chartbox>small{font-family:"Playfair Display",Georgia,serif;font-size:22px;font-weight:600;text-transform:none;letter-spacing:-.015em;color:var(--ink);margin-bottom:14px}
+dialog{background:#fffdf5;border:1px solid #d5cfba;border-radius:26px;padding:24px;box-shadow:0 24px 70px rgba(24,39,25,.28);color:var(--ink)}
+dialog::backdrop{background:rgba(24,36,25,.48);backdrop-filter:blur(4px)}
+#dt,#sharedlg>b{font-size:25px;font-weight:600;line-height:1.25}
+dialog label{color:#435140;font-weight:600}
+#sharedlg{max-height:94vh;overflow:auto}
+.dlbtn{background:#173c2b;color:#f5f9e8;border-radius:12px}
+button.danger,#del{color:#a62620}
+#setbox [hidden], [hidden]{display:none!important}
+#backup[hidden],#login[hidden]{display:none!important}
+@media(max-width:560px){
+main{padding:14px 9px 26px}
+.top{margin-bottom:14px;padding:0 3px}
+h2{font-size:30px}
+.logo{width:42px;height:42px;border-radius:13px}
+.logo svg{width:24px;height:24px}
+.sub{font-size:11.5px}
+#tabs button{padding:9px 4px;font-size:12px}
+.nav{padding:8px;border-radius:18px}
+#title{font-size:23px;min-width:0}
+.box{padding:14px;border-radius:18px}
+.stats{gap:8px}
+.stats .box{padding:13px 12px;border-radius:17px}
+.stats .box b{font-size:22px}
+.panel>summary{font-size:19px}
+.cal{gap:3px;padding:6px;border-radius:17px}
+.cal>*{min-height:60px;padding:5px 2px;border-radius:8px;font-size:10px}
+.cal .h{min-height:0;padding:4px 0;font-size:10px;letter-spacing:0}
+.cal b{font-size:10px;margin:3px 0 1px;white-space:normal;overflow-wrap:anywhere;letter-spacing:-.03em}
+.cal .wk b{font-size:10px}
+.acctset{padding:12px}
+dialog{padding:18px;border-radius:20px}
+#dt,#sharedlg>b{font-size:21px}
+#sharebox select{flex:1;min-width:0}
+}
+
+@media(max-width:560px){
+#sharebtn{flex:1 0 100%}
+#sharebox select{flex:1 1 40%;width:40%}
+#paypanel table.tb th,#paypanel table.tb td{padding:8px 3px;white-space:normal;overflow-wrap:anywhere}
+#paypanel table.tb th{font-size:10px;letter-spacing:0}
+#paypanel table.tb td{font-size:12px}
+}
 </style></head><body><main>
 <header class="top"><div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg></span><div><h2>Kalender PnL</h2><p class="sub">FundedHive 5K · FTM Instant 5K · ghitzskuy</p></div></div></header>
 <div class="box" id="status" role="status">Memuat data…</div>
@@ -576,43 +720,295 @@ function shareData(period){const D=days(),T=new Date(todayKey+'T00:00:00');let k
 if(period==='week'){const dow=(T.getDay()+6)%7,mon=addDays(todayKey,-dow),sun=addDays(mon,6);ks=Object.keys(D).filter(k=>k>=mon&&k<=sun).sort();label='Minggu '+fmtD(mon)+' sampai '+fmtD(sun)}
 else{const pre=key(cur.getFullYear(),cur.getMonth(),1).slice(0,7);ks=Object.keys(D).filter(k=>k.startsWith(pre)).sort();label=cur.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}
 const v=ks.map(k=>D[k].p);let c=0;const pts=[0,...v.map(x=>c=r2(c+x))];
-return {label,total:sum(v),n:v.length,win:v.filter(x=>x>0).length,best:v.length?Math.max(...v):0,trades:sum(ks.map(k=>D[k].n)),pts}}
-function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-async function makeShare(period,H){try{await document.fonts?.load('700 40px Inter')}catch(e){}
-const W=1080,cv=$('sharecv');cv.width=W;cv.height=H;const g=cv.getContext('2d'),S=shareData(period),F=(w,s)=>w+' '+s+'px Inter, system-ui, sans-serif';
-const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#0e1530');bg.addColorStop(1,'#070b18');g.fillStyle=bg;g.fillRect(0,0,W,H);
-const gl=g.createRadialGradient(150,80,10,150,80,700);gl.addColorStop(0,'rgba(45,212,191,.22)');gl.addColorStop(1,'rgba(45,212,191,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
-const tall=H>1500,top=tall?150:90;
-// brand
-g.fillStyle='#2dd4bf';rr(g,80,top,84,84,24);g.fill();g.strokeStyle='#042f2e';g.lineWidth=7;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(100,top+58);g.lineTo(122,top+38);g.lineTo(136,top+50);g.lineTo(150,top+28);g.stroke();
-g.fillStyle='#e8eef8';g.font=F(700,52);g.fillText('ghitzskuy',186,top+60);
-g.fillStyle='#93a0b8';g.font=F(500,30);g.fillText('Kalender PnL · '+(acc<2?names[acc]:'Gabungan 2 akun'),80,top+160);
-g.fillStyle='#5eead4';g.font=F(600,34);g.fillText(S.label,80,top+215);
-// total
-const yT=top+(tall?330:280);g.fillStyle='#93a0b8';g.font=F(600,30);g.fillText('TOTAL PNL',80,yT);
-g.fillStyle=S.total>0?'#6ee7b7':S.total<0?'#fca5a5':'#e8eef8';g.font=F(700,tall?150:130);g.fillText((S.total>0?'+':'')+money(S.total),80,yT+(tall?150:130));
-// stat cards
-const yC=yT+(tall?230:190),cw=(W-160-40)/3,ch=tall?210:180;
-[['Hari profit',S.n?Math.round(S.win/S.n*100)+'%':'-'],['Hari terbaik',S.n?money(S.best):'-'],['Jumlah trade',String(S.trades)]].forEach((s,i)=>{const x=80+i*(cw+20);g.fillStyle='rgba(23,33,58,.9)';rr(g,x,yC,cw,ch,28);g.fill();g.strokeStyle='#24304c';g.lineWidth=2;g.stroke();
-g.fillStyle='#93a0b8';g.font=F(600,26);g.fillText(s[0].toUpperCase(),x+28,yC+52);g.fillStyle=i===1&&S.best>0?'#6ee7b7':'#e8eef8';g.font=F(700,58);g.fillText(s[1],x+28,yC+ch-44)});
-// equity
-const yE=yC+ch+(tall?70:50),hE=tall?560:330;g.fillStyle='rgba(18,26,46,.9)';rr(g,80,yE,W-160,hE,32);g.fill();g.strokeStyle='#24304c';g.lineWidth=2;g.stroke();
-g.fillStyle='#93a0b8';g.font=F(600,26);g.fillText('KURVA PNL KUMULATIF',112,yE+50);
-const px=112,py=yE+80,pw=W-224,ph=hE-120,P=S.pts,lo=Math.min(...P),hi=Math.max(...P),rg=hi-lo||1;
-const X=i=>px+(P.length>1?i/(P.length-1):0)*pw,Y=v=>py+ph-((v-lo)/rg)*ph;
-g.strokeStyle='#31405f';g.lineWidth=2;g.beginPath();g.moveTo(px,py+ph);g.lineTo(px+pw,py+ph);g.stroke();
-if(lo<=0&&hi>=0){g.setLineDash([8,8]);g.strokeStyle='rgba(147,160,184,.6)';g.beginPath();g.moveTo(px,Y(0));g.lineTo(px+pw,Y(0));g.stroke();g.setLineDash([])}
-if(P.length>1){const pts=P.map((v,i)=>[X(i),Y(v)]);g.beginPath();g.moveTo(pts[0][0],pts[0][1]);
-for(let i=0;i<pts.length-1;i++){const a=pts[i-1]||pts[i],b=pts[i],c=pts[i+1],d=pts[i+2]||c;g.bezierCurveTo(b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6,c[0],c[1])}
-const ag=g.createLinearGradient(0,py,0,py+ph);ag.addColorStop(0,'rgba(45,212,191,.4)');ag.addColorStop(1,'rgba(45,212,191,0)');g.save();g.lineTo(px+pw,py+ph);g.lineTo(px,py+ph);g.closePath();g.fillStyle=ag;g.fill();g.restore();
-g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=0;i<pts.length-1;i++){const a=pts[i-1]||pts[i],b=pts[i],c=pts[i+1],d=pts[i+2]||c;g.bezierCurveTo(b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6,c[0],c[1])}
-g.strokeStyle='#5eead4';g.lineWidth=7;g.lineJoin='round';g.stroke();const lp=pts[pts.length-1];g.fillStyle='#5eead4';g.beginPath();g.arc(lp[0],lp[1],12,0,Math.PI*2);g.fill()}
-else{g.fillStyle='#93a0b8';g.font=F(500,32);g.fillText('Belum ada data pada periode ini.',px,py+ph/2)}
-// footer
-g.fillStyle='#93a0b8';g.font=F(500,28);g.fillText('disclamer hanya edukasi',80,H-(tall?110:60));
-g.fillStyle='#5eead4';g.font=F(600,28);g.textAlign='right';g.fillText('ghitzskuy',W-80,H-(tall?110:60));g.textAlign='left';
+const series=ks.map((k,i)=>{const o=i?pts[i]:0,close=pts[i+1];let hi=Math.max(o,close),lo=Math.min(o,close);
+const tr=Array.isArray(D[k].trades)?D[k].trades:[];
+if(acc<2&&tr.length&&Math.abs(sum(tr.map(t=>Number(t.p)||0))-v[i])<.005){let p=o;for(const t of tr){p=r2(p+(Number(t.p)||0));hi=Math.max(hi,p);lo=Math.min(lo,p)}}
+return {k,p:v[i],o,c:close,hi,lo}});
+return {label,total:sum(v),n:v.length,win:v.filter(x=>x>0).length,best:v.length?Math.max(...v):0,trades:sum(ks.map(k=>D[k].n)),pts,series,week:period==='week'}}
+
+async function makeShare(period,H){
+const activeAcc=acc,selectedSnapshot=shareData(period),snapshotCfg=cfg.map(c=>Number(c.balance));
+try{if(document.fonts){const loads=[400,500,600,700].map(w=>document.fonts.load(w+' 40px Inter')).concat([600,700].map(w=>document.fonts.load(w+' 40px "Space Grotesk"')));
+await Promise.race([Promise.allSettled(loads).then(()=>document.fonts.ready),new Promise(r=>setTimeout(r,2500))])}}catch(e){}
+H=Number(H)===1920?1920:1350;
+const W=1080,cv=$('sharecv');cv.width=W;cv.height=H;const g=cv.getContext('2d'),S=selectedSnapshot,tall=H===1920;
+const GREEN='#42FF66',RED='#FF4444',WHITE='#f4f6f4',MUTED='#aeb6b0';
+const tone=v=>v>0?GREEN:v<0?RED:WHITE;
+const accent=tone(S.total),rgb=S.total>0?'66,255,102':S.total<0?'255,68,68':'180,186,182';
+const rgba=a=>'rgba('+rgb+','+a+')';
+const balance=activeAcc<2?snapshotCfg[activeAcc]:snapshotCfg[0]+snapshotCfg[1];
+const hasBalance=Number.isFinite(balance)&&balance>0;
+const roi=hasBalance?S.total/balance*100:null;
+const clean=s=>String(s).replace(/[*_\x60~#>]/g,'');
+const signed=v=>v>0?'+'+money(v):money(v);
+const compact=(v,sign=true)=>{const a=Math.abs(v);if(a<1000)return sign?signed(v):money(v);
+const units=[[1e9,'B'],[1e6,'M'],[1e3,'K']],u=units.find(u=>a>=u[0]);
+const n=(a/u[0]).toLocaleString('en-US',{maximumFractionDigits:a/u[0]>=100?0:1});
+return (v<0?'-':sign&&v>0?'+':'')+'$'+n+u[1]};
+const font=(size,weight=500,display=false)=>weight+' '+size+'px '+(display?'"Space Grotesk", ':'')+'Inter, system-ui, sans-serif';
+const width=(s,size,weight=500,display=false)=>{g.font=font(size,weight,display);return g.measureText(clean(s)).width};
+function text(s,x,y,size=24,weight=500,color=WHITE,align='left',max=Infinity,display=false){
+s=clean(s);let z=size;g.font=font(z,weight,display);
+while(z>12&&g.measureText(s).width>max){z-=1;g.font=font(z,weight,display)}
+g.fillStyle=color;g.textAlign=align;g.textBaseline='alphabetic';
+if(g.measureText(s).width>max)g.fillText(s,x,y,max);else g.fillText(s,x,y);return z}
+function box(x,y,w,h,r,fill,stroke){r=Math.max(0,Math.min(r,w/2,h/2));g.beginPath();
+g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath();
+if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=1.5;g.stroke()}}
+function line(x1,y1,x2,y2,color,lw=1,dash=[]){g.beginPath();g.setLineDash(dash);g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=color;g.lineWidth=lw;g.stroke();g.setLineDash([])}
+function glow(x,y,rx,ry,a){g.save();g.translate(x,y);g.scale(rx,ry);const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,rgba(a));gr.addColorStop(1,rgba(0));g.fillStyle=gr;g.fillRect(-1,-1,2,2);g.restore()}
+
+g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.shadowBlur=0;g.setLineDash([]);
+g.fillStyle='#141517';g.fillRect(0,0,W,H);
+glow(220,H*.25,760,tall?650:460,.18);glow(W,H*.7,650,tall?600:430,.10);
+g.save();for(let x=0;x<=W;x+=60)line(x,0,x,H,'rgba(255,255,255,.025)');for(let y=0;y<=H;y+=60)line(0,y,W,y,'rgba(255,255,255,.025)');g.restore();
+let seed=7;const rnd=()=>((seed=(seed*16807)%2147483647)-1)/2147483646;
+for(let i=0;i<(tall?52:38);i++){const x=rnd()*W-10,y=rnd()*H,size=[22,28,32,40,48,60,76][Math.floor(rnd()*7)];
+g.save();g.globalAlpha=.05+rnd()*.10;g.translate(x,y);g.rotate((rnd()-.5)*.85);text('$',0,0,size,700,accent,'center',Infinity,true);g.restore()}
+
+// Vertical layout: the story size adds a separate daily-results panel.
+const L=tall?{head:90,account:212,total:294,hero:490,mid:548,chart:808,chartEnd:1430,extra:1454,extraEnd:1662,stats:1688,statEnd:1838}
+:{head:52,account:181,total:246,hero:433,mid:463,chart:690,chartEnd:1142,extra:0,extraEnd:0,stats:1163,statEnd:1300};
+
+// Header
+g.save();g.shadowColor=rgba(.4);g.shadowBlur=28;box(60,L.head,62,62,18,S.total<0?RED:S.total===0?'#c4c8c5':GREEN);g.restore();
+g.save();g.translate(68,L.head+8);g.scale(46/48,46/48);g.beginPath();g.moveTo(10,32);g.lineTo(20,22);g.lineTo(27,28);g.lineTo(38,15);g.moveTo(28,15);g.lineTo(38,15);g.lineTo(38,25);
+g.strokeStyle='#101a12';g.lineWidth=4.5;g.lineCap='round';g.lineJoin='round';g.stroke();g.restore();
+text('ghitzskuy',140,L.head+44,38,700,WHITE,'left',400,true);
+const pill=S.week?'REKAP MINGGUAN':'REKAP BULANAN',pw=width(pill,20,700)+48;
+box(1020-pw,L.head+5,pw,52,26,rgba(.08),rgba(.45));text(pill,1020-pw/2,L.head+38,20,700,accent,'center');
+
+const accountName=activeAcc<2?names[activeAcc]:'Gabungan 2 akun';
+if(S.week){
+const aw=width(accountName,28,600);
+text(accountName,60,L.account,28,600,WHITE,'left',300);
+text(S.label,1020,L.account,23,500,'#c2c9c3','right',960-Math.min(aw,300)-28);
+}else{
+text(accountName,60,L.account,31,600,WHITE,'left',480);
+text(S.label,1020,L.account,27,500,'#c2c9c3','right',440);
+}
+
+text('TOTAL PNL',62,L.total,23,600,MUTED);
+// Fit hero using actual glyph bounds.
+let hero=signed(S.total),hs=tall?196:166;
+while(hs>30&&width(hero,hs,700)>950)hs-=2;
+g.save();g.shadowColor=rgba(.55);g.shadowBlur=32;
+text(hero,57,L.hero,hs,700,accent,'left',960);
+g.shadowBlur=10;text(hero,57,L.hero,hs,700,accent,'left',960);g.restore();
+
+// Account change and ROI
+const endBalance=hasBalance?r2(balance+S.total):null;
+const mid=L.mid;
+text(S.total<0?'Perubahan akun':'Pertumbuhan akun',62,mid+55,23,500,MUTED);
+if(hasBalance){
+let a=money(balance),b=money(endBalance),sz=tall?46:42;
+while(sz>22&&width(a,sz,600,true)+width(b,sz,600,true)+48>520)sz--;
+// Use compact values only when full values would become too small.
+if(width(a,sz,600,true)+width(b,sz,600,true)+48>520){a=compact(balance,false);b=compact(endBalance,false)}
+const aw=width(a,sz,600,true);
+text(a,62,mid+112,sz,600,WHITE,'left',520,true);
+text('→',62+aw+13,mid+112,sz-5,500,'#858d87');
+text(b,62+aw+48,mid+112,sz,600,accent,'left',520-aw-48,true);
+}else text('Ukuran akun tidak tersedia',62,mid+112,30,600,WHITE,'left',520);
+const lossDays=S.series.filter(d=>d.p<0).length;
+const summary=!S.n?'Belum ada hari trading':S.n===1?'1 hari trading, '+(S.win?'profit':lossDays?'rugi':'impas'):
+S.win===S.n?S.n+' hari trading, semuanya profit':S.n+' hari trading, '+S.win+' hari profit';
+text(summary,62,mid+157,23,500,MUTED,'left',520);
+
+let roiText='—';
+if(roi!==null){const a=Math.abs(roi);let digits=a>0&&a<.01?4:2;
+if(a>0&&a<.0001)roiText=(roi<0?'-':'+')+'0.0001%'; 
+else roiText=(roi>0?'+':roi<0?'-':'')+a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:digits})+'%';
+if(a>0&&a<.0001)roiText=(roi<0?'> -':'< ')+(roi<0?'0.0001%':'0.0001%');
+}
+const bw=350,bh=tall?210:188,bx=660,by=mid+(tall?0:0);
+g.save();g.translate(bx+bw/2,by+bh/2+8);g.rotate(-3*Math.PI/180);
+const bg=g.createLinearGradient(-bw/2,-bh/2,bw/2,bh/2);
+if(S.total>0){bg.addColorStop(0,'#9bffae');bg.addColorStop(.48,'#42ff66');bg.addColorStop(1,'#24e653')}
+else if(S.total<0){bg.addColorStop(0,'#ff7777');bg.addColorStop(.5,'#ff4444');bg.addColorStop(1,'#f33333')}
+else{bg.addColorStop(0,'#dedfde');bg.addColorStop(1,'#aeb3af')}
+g.save();g.shadowColor=rgba(.35);g.shadowBlur=45;box(-bw/2,-bh/2,bw,bh,28,bg);g.restore();
+box(-bw/2,-bh/2,bw,bh,28,bg);
+const ink=S.total<0?'#200808':'#0d1b10';
+text(roiText,0,14,106,700,ink,'center',310,true);
+text(hasBalance?'ROI DARI '+money(balance):'ROI',0,62,20,700,ink,'center',310);
+g.restore();
+
+// Candlestick chart
+const cy=L.chart,ce=L.chartEnd;
+const panel=(y,h)=>{const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'rgba(31,34,33,.94)');gr.addColorStop(1,'rgba(21,23,23,.96)');box(60,y,960,h,30,gr,'rgba(255,255,255,.11)')};
+panel(cy,ce-cy);
+text('PnL Kumulatif Harian',90,cy+47,25,700,WHITE,'left',360);
+text(S.n?(S.n<=8||tall?'Atas: kumulatif · Bawah: harian':'Bawah: PnL harian dan tanggal'):'',990,cy+47,19,500,MUTED,'right',520);
+
+const A=S.series,N=A.length;
+const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const dateLabel=k=>Number(k.slice(8,10))+' '+months[Number(k.slice(5,7))-1];
+const overlap=(a,b,p=0)=>a.x<b.x+b.w+p&&a.x+a.w+p>b.x&&a.y<b.y+b.h+p&&a.y+a.h+p>b.y;
+
+if(!N){
+const yy=(cy+ce)/2;
+line(100,yy+48,980,yy+48,'rgba(255,255,255,.13)',1.5,[5,9]);
+text('Belum ada data pada periode ini.',540,yy,30,600,MUTED,'center',840);
+}else{
+let lo=Math.min(0,...A.map(d=>d.lo)),hi=Math.max(0,...A.map(d=>d.hi));
+if(lo===hi){hi=lo+1}
+const raw=(hi-lo)/4,pow=10**Math.floor(Math.log10(raw)),norm=raw/pow;
+let step=(norm<=1?1:norm<=2?2:norm<=2.5?2.5:norm<=5?5:10)*pow;
+step=Math.max(.01,step);
+const ticks=[];
+for(let v=Math.ceil(lo/step-1e-8)*step;v<=hi+step*1e-8;v+=step){ticks.push(r2(Math.abs(v)<1e-9?0:v));if(ticks.length>12)break}
+const axisFmt=v=>(Math.max(Math.abs(lo),Math.abs(hi))>=10000)?compact(v,false):money(v);
+const axisW=Math.max(42,...ticks.map(v=>width(axisFmt(v),18,500)));
+const left=90+axisW+20,right=990,slot=(right-left)/N;
+const X=i=>left+slot*(i+.5);
+const fullLabels=A.map(d=>signed(d.p)),shortLabels=A.map(d=>compact(d.p,true));
+let labels=fullLabels,fs=tall?25:24,stagger=false,indices=A.map((_,i)=>i);
+const fits=(arr,z,spacing)=>Math.max(...arr.map((s,i)=>Math.max(width(s,z,700),width(dateLabel(A[i].k),z-4,500))))+12<=spacing;
+if(!fits(labels,fs,slot)){
+let chosen=0;
+for(let z=fs-1;z>=18;z--)if(fits(labels,z,slot)){chosen=z;break}
+if(chosen)fs=chosen;
+else{
+fs=20;
+const useCompact=!fits(labels,fs,slot*2);
+if(useCompact)labels=shortLabels;
+if(N<=12&&fits(labels,fs,slot*2-12)){stagger=true}
+else{
+const maxw=Math.max(...labels.map((s,i)=>Math.max(width(s,18,700),width(dateLabel(A[i].k),16,500))));
+let count=Math.max(2,Math.floor((right-left)/(maxw+18)));
+// Tall cards can show more labels by alternating two rows.
+if(tall){count=Math.min(N,Math.floor((right-left)/(maxw+18))*2);stagger=true}
+count=Math.min(count,N);
+fs=18;
+indices=Array.from({length:count},(_,j)=>Math.round(j*(N-1)/(count-1)));
+indices=[...new Set(indices)];
+}
+}
+}
+// Ensure the retained labels do not collide, including endpoints.
+const buildPositions=()=>indices.map(i=>{const tw=Math.max(width(labels[i],fs,700),width(dateLabel(A[i].k),Math.max(16,fs-4),500));
+return {i,tw,x:Math.max(left+tw/2,Math.min(right-tw/2,X(i)))}});
+let positions=buildPositions();
+function conflict(ps){for(let a=0;a<ps.length;a++){const stepN=1;
+for(let b=a+1;b<Math.min(ps.length,a+(stagger?3:2));b++){
+if(stagger&&(a%2!==b%2))continue;
+if(ps[b].x-ps[b].tw/2<ps[a].x+ps[a].tw/2+8)return b;
+}}return -1}
+let guard=0,bad;
+while((bad=conflict(positions))!==-1&&guard++<100){
+if(stagger&&tall&&indices.length<N&&guard>30)stagger=false;
+const remove=bad===positions.length-1?bad-1:bad;
+indices.splice(remove,1);positions=buildPositions();
+}
+
+const labelBase=ce-25;
+const labelHeight=stagger?142:76;
+const firstLabel=labelBase-labelHeight;
+const plotTop=cy+112,plotBottom=ce-labelHeight-52;
+const Y=v=>plotBottom-(v-lo)/(hi-lo)*(plotBottom-plotTop);
+for(const v of ticks){const y=Y(v);line(left,y,right,y,v===0?'rgba(255,255,255,.23)':'rgba(255,255,255,.09)',1,[5,9]);
+text(axisFmt(v),90,y+6,18,500,'#929b94','left',axisW+4)}
+
+const bwC=Math.min(84,slot*.55,N===1?120:84);
+const candleBoxes=[];
+for(let i=0;i<N-1;i++)line(X(i)+bwC/2,Y(A[i].c),X(i+1)-bwC/2,Y(A[i].c),'rgba(180,190,182,.35)',1.5,[4,5]);
+A.forEach((d,i)=>{const x=X(i),col=d.p>0?GREEN:d.p<0?RED:'#c4c8c5';
+const top=Math.min(Y(d.o),Y(d.c)),bottom=Math.max(Y(d.o),Y(d.c));
+g.save();g.shadowColor=col;g.shadowBlur=N>12?9:15;
+if(d.hi>Math.max(d.o,d.c)||d.lo<Math.min(d.o,d.c))line(x,Y(d.hi),x,Y(d.lo),col,N>12?2:3.5);
+if(d.p===0)line(x-bwC/2,Y(d.c),x+bwC/2,Y(d.c),col,4);
+else{const gr=g.createLinearGradient(0,top,0,Math.max(top+1,bottom));
+if(d.p>0){gr.addColorStop(0,'#9bffae');gr.addColorStop(.35,GREEN);gr.addColorStop(1,'#16bd48')}
+else{gr.addColorStop(0,'#ff7777');gr.addColorStop(.35,RED);gr.addColorStop(1,'#dc2929')}
+box(x-bwC/2,top,bwC,Math.max(2,bottom-top),N>12?2:5,gr)}
+g.restore();
+candleBoxes.push({x:x-bwC/2,y:Math.min(top,Y(d.hi))-2,w:bwC,h:Math.max(4,Math.max(bottom,Y(d.lo))-Math.min(top,Y(d.hi))+4)});
+});
+
+// Cumulative labels: keep the final day, extremes, and any others that fit.
+const placed=[],bounds={x:left-8,y:cy+65,w:right-left+12,h:plotBottom-(cy+65)+30};
+let maxI=0,minI=0;A.forEach((d,i)=>{if(d.hi>A[maxI].hi)maxI=i;if(d.lo<A[minI].lo)minI=i});
+const priority=[...new Set([N-1,maxI,minI,0,...A.keys()])];
+let shown=0;const limit=N<=5?5:tall?9:7;
+for(const i of priority){if(shown>=limit)break;
+const d=A[i],s=N>8?compact(d.c,true):signed(d.c),z=N>8?18:20,tw=width(s,z,600);
+const candidates=[
+[X(i)-tw/2,Y(d.hi)-13],
+[X(i)-tw/2,Y(d.lo)+z+12],
+[X(i)-bwC/2-tw-10,Y(d.c)+6],
+[X(i)+bwC/2+10,Y(d.c)+6]
+];
+for(const [xx,yy] of candidates){
+const x=Math.max(left,Math.min(right-tw,xx)),b={x,y:yy-z,w:tw,h:z+5};
+if(b.y<bounds.y||b.y+b.h>bounds.y+bounds.h)continue;
+if(candleBoxes.some(c=>overlap(b,c,4))||placed.some(c=>overlap(b,c,6)))continue;
+// Connector lines should not run through cumulative labels.
+let crosses=false;
+for(let j=0;j<N-1;j++){const yy2=Y(A[j].c),x1=X(j)+bwC/2,x2=X(j+1)-bwC/2;
+if(yy2>b.y-2&&yy2<b.y+b.h+2&&x2>b.x&&x1<b.x+b.w){crosses=true;break}}
+if(crosses)continue;
+text(s,x,yy,z,i===N-1?700:600,i===N-1?WHITE:'#e8eee9','left');
+placed.push(b);shown++;break;
+}
+}
+// Update chart subtitle if no cumulative annotations were possible.
+if(!shown){g.save();box(465,cy+20,530,38,0,'#1e201f');g.restore();text('Bawah: PnL harian dan tanggal',990,cy+47,19,500,MUTED,'right',520)}
+
+positions.forEach((p,j)=>{const d=A[p.i],row=stagger?j%2:0;
+const vy=stagger?ce-139+row*65:ce-61;
+const dy=vy+(stagger?27:33);
+if(indices.length<N)line(X(p.i),plotBottom+17,X(p.i),plotBottom+23,'rgba(255,255,255,.25)',1);
+text(labels[p.i],p.x,vy,fs,700,tone(d.p),'center');
+text(dateLabel(d.k),p.x,dy,Math.max(16,fs-4),500,'#a1aaa3','center');
+});
+}
+
+// Additional daily PnL panel on the story-sized card.
+if(tall){
+const y=L.extra,h=L.extraEnd-L.extra;panel(y,h);
+const avg=N?r2(S.total/N):0;
+const loss=N?Math.min(...A.map(d=>d.p)):0;
+const metrics=[
+['RATA-RATA PER HARI',N?signed(avg):'—',N?tone(avg):WHITE],
+['HARI TERENDAH',N?signed(loss):'—',N?tone(loss):WHITE],
+['HARI TRADING',String(N),WHITE]
+];
+text('Ringkasan Harian',90,y+42,23,700,WHITE);
+const has=N>0,baseTop=y+64,baseBottom=y+h-25;
+// Left half: small diverging daily bars. Right half: summary metrics.
+const bx0=94,bx1=510,bz=(baseTop+baseBottom)/2;
+if(has){
+const mx=Math.max(...A.map(d=>Math.abs(d.p)),.01),sw=(bx1-bx0)/N;
+line(bx0,bz,bx1,bz,'rgba(255,255,255,.18)');
+A.forEach((d,i)=>{const bw2=Math.max(2,Math.min(32,sw*.62)),hh=Math.abs(d.p)/mx*((baseBottom-baseTop)/2);
+if(d.p!==0)box(bx0+sw*(i+.5)-bw2/2,d.p>0?bz-hh:bz,bw2,Math.max(1,hh),2,tone(d.p));
+else line(bx0+sw*(i+.5)-bw2/2,bz,bx0+sw*(i+.5)+bw2/2,bz,WHITE,2)});
+}else text('Belum ada data',302,bz+8,22,500,MUTED,'center');
+line(540,y+30,540,y+h-30,'rgba(255,255,255,.10)');
+metrics.forEach((m,i)=>{const yy=y+58+i*53;
+text(m[0],568,yy,17,600,MUTED,'left',210);
+text(m[1],990,yy+2,28,700,m[2],'right',195,true)});
+}
+
+// Bottom statistics
+const stats=[
+['HARI PROFIT',N?Math.round(S.win/N*100)+'%':'—',N?(S.win?GREEN:RED):WHITE],
+['HARI TERBAIK',N?money(S.best):'—',N&&S.best<0?RED:WHITE],
+['JUMLAH TRADE',String(S.trades),WHITE]
+];
+const sw=(960-32)/3;
+stats.forEach((s,i)=>{const x=60+i*(sw+16),y=L.stats,h=L.statEnd-y;
+box(x,y,sw,h,24,'#1d1f20','#303432');
+text(s[0],x+28,y+(tall?49:44),20,600,'#adb4ae','left',sw-56);
+text(s[2]===undefined?'':s[1],x+28,y+(tall?116:109),54,700,s[2],'left',sw-56,true);
+});
+if(tall)text('ghitzskuy',540,1880,22,600,accent,'center');
+g.restore();
+
 $('shareimg').src=cv.toDataURL('image/png');$('shareimg').hidden=false;
-const per=period==='week'?'minggu':'bulan';$('sharedl').download='pnl-ghitzskuy-'+(acc<2?['fundedhive','ftm'][acc]:'gabungan')+'-'+per+'.png';$('sharedl').href=cv.toDataURL('image/png');$('sharedl').hidden=false;
+const per=period==='week'?'minggu':'bulan';$('sharedl').download='pnl-ghitzskuy-'+(activeAcc<2?['fundedhive','ftm'][activeAcc]:'gabungan')+'-'+per+'.png';$('sharedl').href=cv.toDataURL('image/png');$('sharedl').hidden=false;
 if(!$('sharedlg').open)$('sharedlg').showModal()}
 $('sharebtn').onclick=()=>makeShare($('shareper').value,+$('sharesize').value);
 $('sharex').onclick=()=>$('sharedlg').close();
